@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Explore - Rooftop Jazz and Cocktails</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0c13;
+            --card-bg: #141624;
+            --card-border: rgba(255, 255, 255, 0.07);
+            --text-main: #ffffff;
+            --text-muted: #8e95ab;
+            --accent-gold: #f59e0b;
+            --accent-cyan: #06b6d4;
+            --accent-cyan-bg: rgba(6, 182, 212, 0.15);
+            --accent-purple: #7c3aed;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px 0;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 390px;
+            background-color: var(--bg-dark);
+            padding: 16px 16px 130px 16px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Top Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .back-btn:active {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .page-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .events-btn {
+            background: var(--accent-cyan-bg);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: #22d3ee;
+            padding: 6px 10px;
+            border-radius: 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+        }
+
+        .upload-btn {
+            background: var(--accent-gold);
+            color: #000000;
+            padding: 6px 10px;
+            border-radius: 14px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            text-decoration: none;
+        }
+
+        .hamburger-btn {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            z-index: 1001;
+            flex-shrink: 0;
+        }
+
+        .hamburger-bar {
+            width: 18px;
+            height: 2px;
+            background-color: var(--text-main);
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .hamburger-btn.is-active .bar-1 {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .hamburger-btn.is-active .bar-2 {
+            opacity: 0;
+        }
+        .hamburger-btn.is-active .bar-3 {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        /* Slide-out Navigation Menu Overlay & Drawer */
+        .menu-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 998;
+        }
+
+        .menu-backdrop.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(19, 21, 31, 0.92) 0%, rgba(11, 12, 16, 0.98) 100%),
+                        url('http://mrinternet.one/unp/baru/2/assets/img/Detroit_lion_drink.png') center/cover no-repeat;
+            border-left: 1px solid var(--card-border);
+            box-shadow: -8px 0 24px rgba(0, 0, 0, 0.8);
+            padding: 80px 20px 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 999;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .side-drawer.is-active {
+            transform: translateX(-280px);
+        }
+
+        .drawer-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+        }
+
+        .drawer-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drawer-menu-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.15s;
+        }
+
+        .drawer-menu-item:nth-child(1) a { background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(180, 83, 9, 0.25)); border-left: 4px solid #f59e0b; }
+        .drawer-menu-item:nth-child(2) a { background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(91, 33, 182, 0.25)); border-left: 4px solid #7c3aed; }
+        .drawer-menu-item:nth-child(3) a { background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(15, 118, 110, 0.25)); border-left: 4px solid #14b8a6; }
+        .drawer-menu-item:nth-child(4) a { background: linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(190, 24, 93, 0.25)); border-left: 4px solid #ec4899; }
+        .drawer-menu-item:nth-child(5) a { background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(4, 120, 87, 0.25)); border-left: 4px solid #10b981; }
+        .drawer-menu-item:nth-child(6) a { background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(29, 78, 216, 0.25)); border-left: 4px solid #3b82f6; }
+        .drawer-menu-item:nth-child(7) a { background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(146, 64, 14, 0.25)); border-left: 4px solid #d97706; }
+
+        .drawer-menu-item .subtext {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            margin-left: 8px;
+        }
+
+        /* Hero Banner Card */
+        .hero-card {
+            background: linear-gradient(145deg, #16182c 0%, #121422 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .badge-cyan {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--accent-cyan-bg);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: #38bdf8;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .event-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .event-subhead {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #f59e0b;
+        }
+
+        .event-subhead span {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Secondary Action Buttons Bar */
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .community-btn {
+            margin-left: auto;
+            background: rgba(124, 58, 237, 0.2);
+            border: 1px solid rgba(124, 58, 237, 0.4);
+            color: #c084fc;
+        }
+
+        /* Event Info Structured Card */
+        .info-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .info-row {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--card-border);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .info-row .icon {
+            font-size: 1.1rem;
+            color: var(--accent-gold);
+            width: 20px;
+            text-align: center;
+        }
+
+        .info-row.location-row .icon {
+            color: #06b6d4;
+        }
+
+        .info-section {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .info-text {
+            color: #d1d5db;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            font-weight: 500;
+        }
+
+        /* Attending / Attendees Card */
+        .attending-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .attending-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .attending-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .attending-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .avatar-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d97706, #78350f);
+            border: 2px solid var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-right: -8px;
+        }
+
+        .avatar-more {
+            background: #1f2937;
+            color: #9ca3af;
+            border-color: var(--card-bg);
+            font-size: 0.68rem;
+        }
+
+        /* Member List Items */
+        .member-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .member-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .member-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #b45309, #451a03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: #fef3c7;
+        }
+
+        .member-info .name {
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ambassador-badge {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-gold);
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        .member-info .role {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .tier-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .tier-gold {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .tier-bronze {
+            background: rgba(180, 83, 9, 0.2);
+            color: #f97316;
+            border: 1px solid rgba(180, 83, 9, 0.3);
+        }
+
+        /* Floating Sticky RSVP Bar */
+        .sticky-action-bar {
+            position: fixed;
+            bottom: 74px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 358px;
+            background: rgba(22, 25, 38, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            z-index: 90;
+        }
+
+        .action-info .title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .action-info .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-main);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .btn-rsvp {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #000;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            text-decoration: none;
+        }
+
+        .btn-rsvp:active {
+            transform: scale(0.96);
+        }
+
+        /* Related Carousel Section */
+        .related-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .related-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .related-carousel {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+        }
+
+        .related-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .related-pill {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 8px 14px;
+            border-radius: 18px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            color: #d1d5db;
+        }
+
+        /* Bottom Floating Dock Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 358px;
+            background: rgba(18, 20, 32, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 6px 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--accent-gold);
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <a href="#" class="back-btn" aria-label="Go Back">‹</a>
+                <h1 class="page-title">The Explo...</h1>
+            </div>
+            <div class="header-actions">
+                <a href="s5-2.html" class="events-btn">
+                    <span>📅</span> Events
+                </a>
+                <a href="s5-4.html" class="upload-btn">
+                    <span>＋</span> Upload Event
+                </a>
+                <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open Navigation Menu">
+                    <span class="hamburger-bar bar-1"></span>
+                    <span class="hamburger-bar bar-2"></span>
+                    <span class="hamburger-bar bar-3"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Slide-out Navigation Drawer Overlay Backdrop -->
+        <div class="menu-backdrop" id="menuBackdrop"></div>
+
+        <!-- Slide-out Navigation Drawer -->
+        <aside class="side-drawer" id="sideDrawer">
+            <div class="drawer-title">App Navigation Menu</div>
+            <ul class="drawer-menu">
+                <li class="drawer-menu-item"><a href="s2.html" class="clickable">Pour <span class="subtext">(Drink Menu)</span></a></li>
+                <li class="drawer-menu-item"><a href="s4.html" class="clickable">Tonight <span class="subtext">(Live & DJ Lineup)</span></a></li>
+                <li class="drawer-menu-item"><a href="s5.html" class="clickable">Explore <span class="subtext">(Events & Lounge Info)</span></a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Aura <span class="subtext">(VIP & Loyalty Rewards)</span></a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Login</a></li>
+                <li class="drawer-menu-item"><a href="s7.html" class="clickable">Profile</a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Payment</a></li>
+            </ul>
+        </aside>
+
+        <!-- Hero Card -->
+        <div class="hero-card">
+            <div class="badge-cyan">
+                <span>📍</span> LIVE MUSIC
+            </div>
+            <h2 class="event-title">Rooftop Jazz and Cocktails</h2>
+            <div class="event-subhead">
+                Nelson Cocktail Lounge <span>· 5:00 PM</span>
+            </div>
+        </div>
+
+        <!-- Action Row -->
+        <div class="action-row">
+            <button class="action-btn">
+                <span>🔖</span> Save
+            </button>
+            <button class="action-btn">
+                <span>📤</span> Share
+            </button>
+            <button class="action-btn community-btn">
+                <span>👥</span> Community
+            </button>
+        </div>
+
+        <!-- Info Card -->
+        <div class="info-card">
+            <div class="info-row">
+                <span class="icon">📅</span>
+                <span>Friday, May 15, 2026</span>
+            </div>
+            <div class="info-row">
+                <span class="icon">🕒</span>
+                <span>5:00 PM</span>
+            </div>
+            <div class="info-row location-row">
+                <span class="icon">📍</span>
+                <span>Nelson Cocktail Lounge · 789 River Rd, Detroit,...</span>
+            </div>
+            <div class="info-section">
+                <div class="info-label">ABOUT THIS EVENT</div>
+                <p class="info-text">
+                    An unforgettable evening of live jazz, craft cocktails, and Detroit skyline views. Limited tickets available.
+                </p>
+            </div>
+        </div>
+
+        <!-- Attending Section -->
+        <div class="attending-card">
+            <div class="attending-header">
+                <h3 class="attending-title">Attending</h3>
+                <span class="attending-count">23 going</span>
+            </div>
+
+            <div class="avatar-group">
+                <div class="avatar">M</div>
+                <div class="avatar">J</div>
+                <div class="avatar">A</div>
+                <div class="avatar">S</div>
+                <div class="avatar">K</div>
+                <div class="avatar avatar-more">+18</div>
+            </div>
+
+            <div class="member-list">
+                <div class="member-item">
+                    <div class="member-left">
+                        <div class="member-avatar">ML</div>
+                        <div class="member-info">
+                            <div class="name">
+                                Miranda L.
+                                <span class="ambassador-badge">Ambassador</span>
+                            </div>
+                            <div class="role">Consumer</div>
+                        </div>
+                    </div>
+                    <span class="tier-badge tier-gold">Gold</span>
+                </div>
+
+                <div class="member-item">
+                    <div class="member-left">
+                        <div class="member-avatar">CA</div>
+                        <div class="member-info">
+                            <div class="name">Chef Andre</div>
+                            <div class="role">Presenter</div>
+                        </div>
+                    </div>
+                    <span class="tier-badge tier-bronze">Bronze</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Items Carousel -->
+        <div class="related-section">
+            <h3 class="related-title">Related</h3>
+            <div class="related-carousel">
+                <div class="related-pill">🍷 Pour · Midnight...</div>
+                <div class="related-pill">🍹 Riverfront Spritz</div>
+                <div class="related-pill">🌙 Late Night...</div>
+            </div>
+        </div>
+
+        <!-- Sticky RSVP Action Bar -->
+        <div class="sticky-action-bar">
+            <div class="action-info">
+                <div class="title">How to attend</div>
+                <div class="subtitle">RSVP in app, arrive 15 min early</div>
+            </div>
+            <button class="btn-rsvp">
+                <span>＋</span> RSVP
+            </button>
+        </div>
+
+        <!-- Bottom Navigation Dock -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item active">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Home
+            </a>
+            <a href="s6.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg>
+                Pour Circle
+            </a>
+            <a href="s7.html" class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                Profile
+            </a>
+        </nav>
+
+    </div>
+
+    <script>
+        // Synthesizer Audio Engine for link click triggers
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playClickSound() {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.05);
+
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        // Attach audio trigger to links with navigation delay
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', (event) => {
+                const href = link.getAttribute('href');
+                
+                if (!href || href === '#' || href.startsWith('javascript:')) {
+                    playClickSound();
+                    return;
+                }
+
+                event.preventDefault();
+                playClickSound();
+
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 80);
+            });
+        });
+
+        // Attach audio click feedback to buttons
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', () => {
+                playClickSound();
+            });
+        });
+
+        // Slide-out Drawer Controls
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const sideDrawer = document.getElementById('sideDrawer');
+        const menuBackdrop = document.getElementById('menuBackdrop');
+
+        function toggleMenu() {
+            hamburgerBtn.classList.toggle('is-active');
+            sideDrawer.classList.toggle('is-active');
+            menuBackdrop.classList.toggle('is-active');
+        }
+
+        hamburgerBtn.addEventListener('click', toggleMenu);
+        menuBackdrop.addEventListener('click', toggleMenu);
+    </script>
+</body>
+</html>

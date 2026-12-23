@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #08090d;
+            --card-bg: #111322;
+            --card-border: rgba(255, 255, 255, 0.05);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --text-muted: #8b92a5;
+            --text-placeholder: rgba(255, 255, 255, 0.25);
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --btn-join-bg: rgba(245, 158, 11, 0.15);
+            --btn-join-text: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 390px;
+            background-color: var(--bg-dark);
+            padding: 16px 16px 100px 16px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: var(--accent-amber);
+            text-decoration: none;
+            transition: transform 0.15s;
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        .header-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .hamburger-btn {
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger-bar {
+            width: 14px;
+            height: 2px;
+            background-color: var(--text-main);
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .hamburger-btn.is-active .bar-1 { transform: translateY(6px) rotate(45deg); }
+        .hamburger-btn.is-active .bar-2 { opacity: 0; }
+        .hamburger-btn.is-active .bar-3 { transform: translateY(-6px) rotate(-45deg); }
+
+        /* Search Bar */
+        .search-box {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .search-icon {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+            width: 100%;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-placeholder);
+        }
+
+        /* Filter Pills & Counter Row */
+        .filter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filter-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .pill.active {
+            background: var(--accent-amber);
+            color: #000000;
+        }
+
+        .pill.inactive {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        .circle-count {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Circle List */
+        .circles-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .circle-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .circle-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .circle-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(139, 92, 246, 0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #a78bfa;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .circle-info h4 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .circle-info p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.25;
+        }
+
+        .circle-info .members {
+            margin-top: 3px;
+        }
+
+        .circle-btn {
+            border: none;
+            padding: 8px 18px;
+            border-radius: 16px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .circle-btn.join {
+            background: var(--btn-join-bg);
+            color: var(--btn-join-text);
+        }
+
+        .circle-btn.leave {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+        }
+
+        /* Floating Bottom Navigation */
+        .bottom-pill-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(24, 27, 44, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 35px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            z-index: 900;
+        }
+
+        .pill-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 25px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .pill-item.active {
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--accent-amber);
+        }
+
+        /* Side Navigation Drawer Overlay */
+        .menu-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 998;
+        }
+
+        .menu-backdrop.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(17, 19, 34, 0.95) 0%, rgba(8, 9, 13, 0.98) 100%),
+                        url('http://mrinternet.one/unp/baru/2/assets/img/Detroit_lion_drink.png') center/cover no-repeat;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: -8px 0 24px rgba(0, 0, 0, 0.8);
+            padding: 80px 20px 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 999;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .side-drawer.is-active {
+            transform: translateX(-280px);
+        }
+
+        .drawer-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .drawer-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drawer-menu-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+            transition: transform 0.15s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .drawer-menu-item:nth-child(1) a { background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(180, 83, 9, 0.25)); border-left: 4px solid var(--accent-amber); }
+        .drawer-menu-item:nth-child(2) a { background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(91, 33, 182, 0.25)); border-left: 4px solid var(--accent-purple); }
+        .drawer-menu-item:nth-child(3) a { background: linear-gradient(135deg, rgba(6, 182, 212, 0.35), rgba(14, 116, 144, 0.25)); border-left: 4px solid var(--accent-cyan); }
+        .drawer-menu-item:nth-child(4) a { background: linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(190, 24, 93, 0.25)); border-left: 4px solid var(--accent-pink); }
+        .drawer-menu-item:nth-child(5) a { background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(4, 120, 87, 0.25)); border-left: 4px solid var(--accent-green); }
+        .drawer-menu-item:nth-child(6) a { background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(29, 78, 216, 0.25)); border-left: 4px solid var(--accent-blue); }
+
+        .drawer-menu-item a:active { transform: scale(0.97); }
+        .drawer-menu-item .subtext { font-size: 0.72rem; font-weight: 500; color: #e2e8f0; margin-left: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        <!-- Top Bar Header -->
+        <header class="top-bar">
+            <a href="#" class="back-btn clickable" aria-label="Go Back">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </a>
+
+            <h1 class="header-title">Circles</h1>
+
+            <button class="hamburger-btn clickable" id="hamburgerBtn" aria-label="Toggle Side Menu">
+                <span class="hamburger-bar bar-1"></span>
+                <span class="hamburger-bar bar-2"></span>
+                <span class="hamburger-bar bar-3"></span>
+            </button>
+        </header>
+
+        <!-- Slide-out Drawer Navigation -->
+        <div class="menu-backdrop" id="menuBackdrop"></div>
+        <aside class="side-drawer" id="sideDrawer">
+            <div class="drawer-title">App Menu</div>
+            <ul class="drawer-menu">
+                <li class="drawer-menu-item"><a href="s2.html" class="clickable">Pour <span class="subtext">(Drink Menu)</span></a></li>
+                <li class="drawer-menu-item"><a href="s4.html" class="clickable">Tonight <span class="subtext">(Live Lineup)</span></a></li>
+                <li class="drawer-menu-item"><a href="s5.html" class="clickable">Explore <span class="subtext">(Events & Info)</span></a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Aura <span class="subtext">(VIP & Rewards)</span></a></li>
+                <li class="drawer-menu-item"><a href="s7.html" class="clickable">Profile</a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Payment</a></li>
+            </ul>
+        </aside>
+
+        <!-- Search Bar -->
+        <div class="search-box">
+            <span class="search-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </span>
+            <input type="text" class="search-input" placeholder="Search circles..." />
+        </div>
+
+        <!-- Filter Row -->
+        <div class="filter-row">
+            <div class="filter-pills">
+                <button class="pill active clickable">All</button>
+                <button class="pill inactive clickable">Joined</button>
+            </div>
+            <span class="circle-count">4 circles</span>
+        </div>
+
+        <!-- Circles List -->
+        <div class="circles-list">
+            <div class="circle-card">
+                <div class="circle-left">
+                    <div class="circle-icon">👥</div>
+                    <div class="circle-info">
+                        <h4>Whiskey Wanderers</h4>
+                        <p>Exploring premium American whi...</p>
+                        <p class="members">8 members</p>
+                    </div>
+                </div>
+                <button class="circle-btn join clickable">Join</button>
+            </div>
+
+            <div class="circle-card">
+                <div class="circle-left">
+                    <div class="circle-icon">👥</div>
+                    <div class="circle-info">
+                        <h4>Detroit Pour Crew</h4>
+                        <p>Local Detroit bartenders and e...</p>
+                        <p class="members">24 members</p>
+                    </div>
+                </div>
+                <button class="circle-btn leave clickable">Leave</button>
+            </div>
+
+            <div class="circle-card">
+                <div class="circle-left">
+                    <div class="circle-icon">👥</div>
+                    <div class="circle-info">
+                        <h4>Negroni Nights</h4>
+                        <p>Weekly meetup crew dedicated...</p>
+                        <p class="members">12 members</p>
+                    </div>
+                </div>
+                <button class="circle-btn leave clickable">Leave</button>
+            </div>
+
+            <div class="circle-card">
+                <div class="circle-left">
+                    <div class="circle-icon">👥</div>
+                    <div class="circle-info">
+                        <h4>Zero Proof Club</h4>
+                        <p>Craft mocktail enthusiasts provin...</p>
+                        <p class="members">16 members</p>
+                    </div>
+                </div>
+                <button class="circle-btn join clickable">Join</button>
+            </div>
+        </div>
+
+        <!-- Floating Bottom Navigation -->
+        <nav class="bottom-pill-nav">
+            <a href="index.html" class="pill-item clickable">
+                <span>🏠</span> Home
+            </a>
+            <a href="s6.html" class="pill-item active clickable">
+                <span>🐝</span> Pour Circle
+            </a>
+            <a href="s7.html" class="pill-item clickable">
+                <span>👤</span> Profile
+            </a>
+        </nav>
+    </div>
+
+<script>
+    // Web Audio Synthesizer for Touch / Click Audio Feedback
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playClickSound(freq = 800) {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.05);
+
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    // Side Drawer Menu Controls
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sideDrawer = document.getElementById('sideDrawer');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+
+    function toggleMenu() {
+        playClickSound(750);
+        hamburgerBtn.classList.toggle('is-active');
+        sideDrawer.classList.toggle('is-active');
+        menuBackdrop.classList.toggle('is-active');
+    }
+
+    hamburgerBtn.addEventListener('click', toggleMenu);
+    menuBackdrop.addEventListener('click', toggleMenu);
+
+    // Audio feedback triggers on all interactive elements & links
+    document.querySelectorAll('.clickable, a, button, input').forEach(el => {
+        el.addEventListener('click', (e) => {
+            const href = el.getAttribute('href');
+            if (href && href !== '#') {
+                e.preventDefault();
+                playClickSound(850);
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 80);
+            } else {
+                playClickSound(800);
+            }
+        });
+    });
+</script>
+</body>
+</html>

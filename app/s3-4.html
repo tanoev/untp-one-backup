@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNP Originals - Classes & Masterclasses</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090a0f;
+            --card-bg: #121420;
+            --card-border: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --text-muted: #8b92a5;
+            --accent-amber: #f59e0b;
+            --accent-purple: #7c3aed;
+            --accent-purple-light: #c4b5fd;
+            --accent-orange: #f97316;
+            --accent-cyan: #14b8a6;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --gold-gradient: linear-gradient(135deg, #fef08a 0%, #fef08a 20%, #f59e0b 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 390px;
+            background-color: var(--bg-dark);
+            padding: 16px 16px 100px 16px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header Navigation Bar */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-circle-btn {
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f59e0b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.15s;
+        }
+
+        .back-circle-btn:active {
+            transform: scale(0.92);
+        }
+
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+        }
+
+        .hamburger-btn {
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            z-index: 1001;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .hamburger-bar {
+            width: 16px;
+            height: 2px;
+            background-color: var(--text-main);
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .hamburger-btn.is-active .bar-1 {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .hamburger-btn.is-active .bar-2 {
+            opacity: 0;
+        }
+        .hamburger-btn.is-active .bar-3 {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        /* Hero Banner Card */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(30, 27, 50, 0.9) 0%, rgba(18, 20, 32, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 24px 20px;
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            min-height: 150px;
+            overflow: hidden;
+        }
+
+        .curated-badge {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(124, 58, 237, 0.3);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            color: #c4b5fd;
+            padding: 6px 14px;
+            border-radius: 14px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.25;
+            max-width: 80%;
+        }
+
+        .play-circle-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 72px;
+            height: 72px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.15);
+            pointer-events: none;
+        }
+
+        /* Class Item List */
+        .class-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .class-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .class-card:active {
+            transform: scale(0.98);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .class-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .icon-box {
+            width: 44px;
+            height: 44px;
+            background: rgba(124, 58, 237, 0.15);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a78bfa;
+            flex-shrink: 0;
+        }
+
+        .class-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .class-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .class-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .class-status-icon {
+            color: #4b5563;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lock-svg {
+            width: 16px;
+            height: 16px;
+            fill: #4b5563;
+        }
+
+        /* Unlock Premium Banner Container */
+        .unlock-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px 20px 24px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .unlock-icon-wrap {
+            color: #a78bfa;
+            margin-bottom: 14px;
+        }
+
+        .unlock-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .unlock-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            max-width: 280px;
+            margin-bottom: 22px;
+        }
+
+        .subscribe-btn {
+            width: 100%;
+            background: var(--gold-gradient);
+            border: none;
+            border-radius: 24px;
+            padding: 16px;
+            color: #0f172a;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.25);
+            transition: transform 0.15s, opacity 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .subscribe-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Floating Bottom Dock Navigation */
+        .bottom-dock {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 350px;
+            background: rgba(22, 25, 38, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            z-index: 100;
+        }
+
+        .dock-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px 0;
+            border-radius: 24px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.68rem;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .dock-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent-amber);
+        }
+
+        .dock-item svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* Side Navigation Drawer Overlay */
+        .menu-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 998;
+        }
+
+        .menu-backdrop.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(19, 21, 31, 0.92) 0%, rgba(11, 12, 16, 0.98) 100%),
+                        url('http://mrinternet.one/unp/baru/2/assets/img/Detroit_lion_drink.png') center/cover no-repeat;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: -8px 0 24px rgba(0, 0, 0, 0.8);
+            padding: 80px 20px 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 999;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .side-drawer.is-active {
+            transform: translateX(-280px);
+        }
+
+        .drawer-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .drawer-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drawer-menu-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+            transition: transform 0.15s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .drawer-menu-item:nth-child(1) a { background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(180, 83, 9, 0.25)); border-left: 4px solid var(--accent-orange); }
+        .drawer-menu-item:nth-child(2) a { background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(91, 33, 182, 0.25)); border-left: 4px solid var(--accent-purple); }
+        .drawer-menu-item:nth-child(3) a { background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(15, 118, 110, 0.25)); border-left: 4px solid var(--accent-cyan); }
+        .drawer-menu-item:nth-child(4) a { background: linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(190, 24, 93, 0.25)); border-left: 4px solid var(--accent-pink); }
+        .drawer-menu-item:nth-child(5) a { background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(4, 120, 87, 0.25)); border-left: 4px solid var(--accent-green); }
+        .drawer-menu-item:nth-child(6) a { background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(29, 78, 216, 0.25)); border-left: 4px solid var(--accent-blue); }
+        .drawer-menu-item:nth-child(7) a { background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(146, 64, 14, 0.25)); border-left: 4px solid var(--accent-amber); }
+
+        .drawer-menu-item a:active { transform: scale(0.97); }
+        .drawer-menu-item .subtext { font-size: 0.72rem; font-weight: 500; color: #e2e8f0; margin-left: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+
+        <!-- Top Header Bar -->
+        <header class="top-nav">
+            <a href="3-2.html" class="back-circle-btn clickable" aria-label="Go Back">‹</a>
+            <div class="header-title">UNP Originals</div>
+            <button class="hamburger-btn clickable" id="hamburgerBtn" aria-label="Open Navigation Menu">
+                <span class="hamburger-bar bar-1"></span>
+                <span class="hamburger-bar bar-2"></span>
+                <span class="hamburger-bar bar-3"></span>
+            </button>
+        </header>
+
+        <!-- Slide Out Drawer Menu Overlay -->
+        <div class="menu-backdrop" id="menuBackdrop"></div>
+        <aside class="side-drawer" id="sideDrawer">
+            <div class="drawer-title">App Navigation Menu</div>
+            <ul class="drawer-menu">
+                <li class="drawer-menu-item"><a href="s2.html" class="clickable">Pour <span class="subtext">(Drink Menu)</span></a></li>
+                <li class="drawer-menu-item"><a href="s4.html" class="clickable">Tonight <span class="subtext">(Live & DJ Lineup)</span></a></li>
+                <li class="drawer-menu-item"><a href="s5.html" class="clickable">Explore <span class="subtext">(Events & Lounge Info)</span></a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Aura <span class="subtext">(VIP & Loyalty Rewards)</span></a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Login</a></li>
+                <li class="drawer-menu-item"><a href="s7.html" class="clickable">Profile</a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Payment</a></li>
+            </ul>
+        </aside>
+
+        <!-- Hero Card Banner -->
+        <div class="hero-banner">
+            <div class="curated-badge">★ CURATED CONTENT</div>
+            <h1 class="hero-title">Get the party started with Classes</h1>
+            <div class="play-circle-icon">
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Masterclass Offerings List -->
+        <div class="class-list">
+
+            <!-- Class Item 1 -->
+            <a href="#" class="class-card clickable">
+                <div class="class-left">
+                    <div class="icon-box">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8zm-1 12.5v-9l6 4.5-6 4.5z"/>
+                        </svg>
+                    </div>
+                    <div class="class-info">
+                        <div class="class-name">Sunrise Yoga Mixology</div>
+                        <div class="class-meta">Sun, April 19 · 6:00 AM · South Lake Taho...</div>
+                    </div>
+                </div>
+                <div class="class-status-icon">›</div>
+            </a>
+
+            <!-- Class Item 2 -->
+            <a href="#" class="class-card clickable">
+                <div class="class-left">
+                    <div class="icon-box">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+                        </svg>
+                    </div>
+                    <div class="class-info">
+                        <div class="class-name">Advanced Techniques</div>
+                        <div class="class-meta">Tue, April 21 · Detroit, MI</div>
+                    </div>
+                </div>
+                <div class="class-status-icon">›</div>
+            </a>
+
+            <!-- Class Item 3 (Locked) -->
+            <a href="#" class="class-card clickable">
+                <div class="class-left">
+                    <div class="icon-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-7 13c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/>
+                        </svg>
+                    </div>
+                    <div class="class-info">
+                        <div class="class-name">Barrel Aging Masterclass</div>
+                        <div class="class-meta">Sat, April 26 · Chicago, IL</div>
+                    </div>
+                </div>
+                <div class="class-status-icon">
+                    <svg class="lock-svg" viewBox="0 0 24 24">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Class Item 4 (Locked) -->
+            <a href="#" class="class-card clickable">
+                <div class="class-left">
+                    <div class="icon-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </div>
+                    <div class="class-info">
+                        <div class="class-name">Cocktail Photography</div>
+                        <div class="class-meta">Fri, May 2 · Detroit, MI</div>
+                    </div>
+                </div>
+                <div class="class-status-icon">
+                    <svg class="lock-svg" viewBox="0 0 24 24">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                    </svg>
+                </div>
+            </a>
+
+        </div>
+
+        <!-- Subscription Unlock Box -->
+        <div class="unlock-card">
+            <div class="unlock-icon-wrap">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                </svg>
+            </div>
+            <h2 class="unlock-title">Unlock All Classes</h2>
+            <p class="unlock-desc">An UNP Premium subscription is required to unlock all classes and exclusive content.</p>
+            <a href="#" class="subscribe-btn clickable">Subscribe · $9.99/month</a>
+        </div>
+
+        <!-- Bottom Floating Dock -->
+        <nav class="bottom-dock">
+            <a href="index.html" class="dock-item active clickable">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>Home</span>
+            </a>
+            <a href="s6.html" class="dock-item clickable">
+                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span>Pour Circle</span>
+            </a>
+            <a href="s7.html" class="dock-item clickable">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+    </div>
+
+<script>
+    // Web Audio Synthesizer for Touch / Click Audio Feedback
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playClickSound(freq = 800) {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.05);
+
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    // Side Drawer Menu Toggle
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sideDrawer = document.getElementById('sideDrawer');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+
+    function toggleMenu() {
+        playClickSound(750);
+        hamburgerBtn.classList.toggle('is-active');
+        sideDrawer.classList.toggle('is-active');
+        menuBackdrop.classList.toggle('is-active');
+    }
+
+    hamburgerBtn.addEventListener('click', toggleMenu);
+    menuBackdrop.addEventListener('click', toggleMenu);
+
+    // Audio sound on all navigation links & clickable UI elements
+    document.querySelectorAll('.clickable, a, button').forEach(el => {
+        el.addEventListener('click', (e) => {
+            const href = el.getAttribute('href');
+            if (href && href !== '#') {
+                e.preventDefault();
+                playClickSound(850);
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 80);
+            } else {
+                playClickSound(800);
+            }
+        });
+    });
+</script>
+</body>
+</html>

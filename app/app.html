@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- PWA Headers for Web App Mode -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Barú">
+
+    <title>Your Next Pour - Barú</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0b0c10;
+            --card-bg: #13151f;
+            --card-border: #1e2235;
+            --text-main: #ffffff;
+            --text-muted: #8e95ab;
+            --accent-orange: #f59e0b;
+            --accent-purple: #7c3aed;
+            --accent-cyan: #14b8a6;
+            --accent-gold: #d97706;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-blue: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* ----------------------------------------------------
+           LAUNCH OVERLAY
+        ---------------------------------------------------- */
+        #launchOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(180deg, rgba(11, 12, 16, 0.45) 0%, rgba(11, 12, 16, 0.85) 100%),
+                        url('http://mrinternet.one/unp/baru/2/assets/img/Detroit_lion_drink.png') center/cover no-repeat;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #launchOverlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none !important;
+            display: none !important; /* Force complete DOM layout removal */
+        }
+
+        .launch-datetime-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: rgba(19, 21, 31, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 12px 24px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .launch-date {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .launch-time {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .launch-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px 42px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-decoration: none;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.5), 0 10px 30px rgba(0, 0, 0, 0.6);
+            animation: pulse-glow 2.5s infinite ease-in-out;
+        }
+
+        .launch-btn:active {
+            transform: scale(0.96);
+        }
+
+        .launch-btn::before {
+            content: '';
+            position: absolute;
+            top: -6px; left: -6px; right: -6px; bottom: -6px;
+            border-radius: 56px;
+            border: 2px solid #38bdf8;
+            opacity: 0.6;
+            animation: ring-expand 2.5s infinite ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.4), 0 10px 30px rgba(0, 0, 0, 0.6); }
+            50% { box-shadow: 0 0 40px rgba(129, 140, 248, 0.8), 0 12px 35px rgba(0, 0, 0, 0.7); }
+        }
+
+        @keyframes ring-expand {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+
+        /* ----------------------------------------------------
+           MAIN APP CONTAINER
+        ---------------------------------------------------- */
+        .app-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 390px;
+            background-color: var(--bg-dark);
+            padding: 16px 16px 90px 16px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Top Nav Header */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; }
+        .greeting { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+        .app-title { font-size: 1.45rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.5px; }
+        .top-icons { display: flex; gap: 8px; align-items: center; }
+        .icon-btn { background: none; border: none; color: #fbbf24; font-size: 1rem; cursor: pointer; padding: 4px; }
+        .brand-logo {
+            width: 36px; height: 36px; background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.9rem; color: #fff; cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); flex-shrink: 0; text-decoration: none;
+        }
+
+        /* Hamburger Button */
+        .hamburger-btn {
+            width: 36px; height: 36px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border); border-radius: 10px;
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; gap: 4px; cursor: pointer; z-index: 1001; flex-shrink: 0;
+        }
+        .hamburger-bar { width: 18px; height: 2px; background-color: var(--text-main); border-radius: 2px; transition: 0.3s ease; }
+        .hamburger-btn.is-active .bar-1 { transform: translateY(6px) rotate(45deg); }
+        .hamburger-btn.is-active .bar-2 { opacity: 0; }
+        .hamburger-btn.is-active .bar-3 { transform: translateY(-6px) rotate(-45deg); }
+
+        /* Navigation Drawer & Backdrop */
+        .menu-backdrop {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 998;
+        }
+        .menu-backdrop.is-active { opacity: 1; pointer-events: auto; }
+
+        .side-drawer {
+            position: fixed; top: 0; right: -280px; width: 280px; height: 100vh;
+            background: linear-gradient(180deg, rgba(19, 21, 31, 0.88) 0%, rgba(11, 12, 16, 0.96) 100%),
+                        url('http://mrinternet.one/unp/baru/2/assets/img/Detroit_lion_drink.png') center/cover no-repeat;
+            border-left: 1px solid var(--card-border); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.8);
+            padding: 80px 20px 30px 20px; display: flex; flex-direction: column; gap: 12px;
+            z-index: 999; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .side-drawer.is-active { transform: translateX(-280px); }
+        .drawer-title { font-size: 0.72rem; font-weight: 800; color: #38bdf8; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 8px; }
+        .drawer-menu { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .drawer-menu-item a {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 14px; border-radius: 12px; color: var(--text-main);
+            text-decoration: none; font-size: 0.88rem; font-weight: 700;
+            backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .drawer-menu-item:nth-child(1) a { background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(180, 83, 9, 0.25)); border-left: 4px solid var(--accent-orange); }
+        .drawer-menu-item:nth-child(2) a { background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(91, 33, 182, 0.25)); border-left: 4px solid var(--accent-purple); }
+        .drawer-menu-item:nth-child(3) a { background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(15, 118, 110, 0.25)); border-left: 4px solid var(--accent-cyan); }
+        .drawer-menu-item:nth-child(4) a { background: linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(190, 24, 93, 0.25)); border-left: 4px solid var(--accent-pink); }
+        .drawer-menu-item:nth-child(5) a { background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(4, 120, 87, 0.25)); border-left: 4px solid var(--accent-green); }
+        .drawer-menu-item:nth-child(6) a { background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(29, 78, 216, 0.25)); border-left: 4px solid var(--accent-blue); }
+        .drawer-menu-item:nth-child(7) a { background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(146, 64, 14, 0.25)); border-left: 4px solid var(--accent-gold); }
+        .drawer-menu-item .subtext { font-size: 0.72rem; font-weight: 500; color: #e2e8f0; margin-left: 8px; }
+
+        /* Content Modules */
+        .section-label { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+        .journeys-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+        .pill-btn {
+            display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 6px;
+            border-radius: 16px; font-size: 0.72rem; font-weight: 600; border: none; cursor: pointer;
+            color: #fff; width: 100%; text-decoration: none; box-sizing: border-box;
+        }
+        .pill-orange { background: linear-gradient(135deg, #d97706, #b45309); }
+        .pill-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+        .pill-cyan { background: linear-gradient(135deg, #0d9488, #0f766e); }
+
+        .hero-card {
+            background: linear-gradient(145deg, #1e1b2e 0%, #11131f 100%);
+            border: 1px solid var(--card-border); border-radius: 18px; padding: 18px;
+            position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .hero-bg-art { position: absolute; right: -10px; top: 15px; opacity: 0.12; width: 110px; height: 110px; pointer-events: none; }
+        .badge-amber {
+            align-self: flex-start; background: rgba(217, 119, 6, 0.15); border: 1px solid rgba(217, 119, 6, 0.3);
+            color: #fbbf24; padding: 4px 10px; border-radius: 10px; font-size: 0.65rem; font-weight: 700;
+            letter-spacing: 0.6px; text-transform: uppercase; display: flex; align-items: center; gap: 4px;
+        }
+        .hero-title { font-size: 1.25rem; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+        .hero-description { color: var(--text-muted); font-size: 0.8rem; line-height: 1.35; }
+        .hero-action { display: inline-flex; align-items: center; gap: 4px; color: #fbbf24; font-weight: 700; font-size: 0.85rem; text-decoration: none; margin-top: 4px; }
+
+        .card {
+            background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px;
+            padding: 14px; display: flex; align-items: center; gap: 12px; position: relative;
+            cursor: pointer; text-decoration: none; color: inherit;
+        }
+        .card-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .icon-purple-bg { background: rgba(124, 58, 237, 0.2); color: #a78bfa; }
+        .icon-cyan-bg { background: rgba(20, 184, 166, 0.2); color: #2dd4bf; }
+        .card-content { flex-grow: 1; min-width: 0; }
+        .badge-small { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; display: inline-block; margin-bottom: 2px; }
+        .badge-purple { background: rgba(124, 58, 237, 0.2); color: #c4b5fd; }
+        .badge-cyan { background: rgba(20, 184, 166, 0.2); color: #5eead4; }
+        .card-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-subtitle { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chevron { color: var(--text-muted); font-size: 1.1rem; }
+
+        .events-card { flex-direction: column; align-items: stretch; gap: 10px; }
+        .events-header { display: flex; align-items: center; gap: 12px; }
+        .event-pills-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+        .event-pills-scroll::-webkit-scrollbar { display: none; }
+        .mini-pill { background: #1c2033; border: 1px solid var(--card-border); padding: 5px 10px; border-radius: 10px; font-size: 0.68rem; white-space: nowrap; color: var(--text-muted); text-decoration: none; display: inline-block; }
+        .mini-pill span { color: var(--text-main); font-weight: 600; }
+
+        /* Bottom Fixed Navigation Bar */
+        .bottom-nav {
+            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 32px); max-width: 358px; background: rgba(22, 25, 38, 0.92);
+            backdrop-filter: blur(12px); border: 1px solid var(--card-border); border-radius: 24px;
+            display: flex; justify-space: around; align-items: center; padding: 6px 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5); z-index: 100;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-muted); text-decoration: none; font-size: 0.65rem; font-weight: 600; padding: 6px 14px; border-radius: 16px; }
+        .nav-item.active { background: rgba(255, 255, 255, 0.1); color: #fbbf24; }
+        .nav-item svg { width: 18px; height: 18px; fill: currentColor; }
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY: Animated Overlay Launcher -->
+    <div id="launchOverlay">
+        <div class="launch-datetime-display">
+            <span class="launch-date" id="launchDate">-- -- --</span>
+            <span class="launch-time" id="launchTime">--:--:--</span>
+        </div>
+        <a href="index.html" class="launch-btn" id="launchBtn">
+            <span>Launch App</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- MAIN APP INTERFACE -->
+    <div class="app-wrapper">
+        <div class="mobile-container">
+            <header class="top-nav">
+                <div>
+                    <div class="greeting">Good evening · Thursday, May 28</div>
+                    <h1 class="app-title">Your Next Pour</h1>
+                </div>
+                <div class="top-icons">
+                    <button class="icon-btn" aria-label="Toggle Theme">☀️</button>
+                    <a href="index.html" class="brand-logo" title="Barú">B</a>
+                    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open Navigation Menu">
+                        <span class="hamburger-bar bar-1"></span>
+                        <span class="hamburger-bar bar-2"></span>
+                        <span class="hamburger-bar bar-3"></span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="menu-backdrop" id="menuBackdrop"></div>
+
+            <aside class="side-drawer" id="sideDrawer">
+                <div class="drawer-title">App Navigation Menu</div>
+                <ul class="drawer-menu">
+                    <li class="drawer-menu-item"><a href="s2.html">Pour <span class="subtext">(Drink Menu)</span></a></li>
+                    <li class="drawer-menu-item"><a href="s4.html">Tonight <span class="subtext">(Live & DJ Lineup)</span></a></li>
+                    <li class="drawer-menu-item"><a href="s5.html">Explore <span class="subtext">(Events & Lounge Info)</span></a></li>
+                    <li class="drawer-menu-item"><a href="#">Aura <span class="subtext">(VIP & Loyalty Rewards)</span></a></li>
+                    <li class="drawer-menu-item"><a href="#">Login</a></li>
+                    <li class="drawer-menu-item"><a href="s7.html">Profile</a></li>
+                    <li class="drawer-menu-item"><a href="#">Payment</a></li>
+                </ul>
+            </aside>
+
+            <div class="section-label">Journeys</div>
+            <div class="journeys-container">
+                <a href="s6.html" class="pill-btn pill-orange"><span>🍷</span> The Pour</a>
+                <a href="s4.html" class="pill-btn pill-purple"><span>🌙</span> Your Move</a>
+                <a href="#" class="pill-btn pill-cyan"><span>📖</span> Explore</a>
+            </div>
+
+            <div class="hero-card">
+                <svg class="hero-bg-art" viewBox="0 0 24 24" fill="#fbbf24">
+                    <path d="M11 13v6H7v2h10v-2h-4v-6c3.87-.41 7-3.69 7-7.6V3H4v2.4c0 3.91 3.13 7.19 7 7.6zM6 5h12v.4c0 3.09-2.51 5.6-5.6 5.6h-.8C8.51 11 6 8.49 6 5.4V5z"/>
+                </svg>
+                <div class="badge-amber"><span>✦</span> Beverage of the Day</div>
+                <h2 class="hero-title">The Uptown</h2>
+                <p class="hero-description">Hennessy VS, pineapple, lime, orgeat, and bitters</p>
+                <a href="index.html" class="hero-action">Pour <span>→</span></a>
+            </div>
+
+            <a href="s2.html" class="card">
+                <div class="card-icon icon-purple-bg">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-5.4-5.4c0-1.81.89-3.42 2.26-4.4C12.92 3.04 12.46 3 12 3z"/>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <div class="badge-small badge-purple">Tonight's Move</div>
+                    <div class="card-title">Barú Signature Lineup</div>
+                    <div class="card-subtitle">Gold Rush, Black Ú, Barú Old Fashioned</div>
+                </div>
+                <div class="chevron">›</div>
+            </a>
+
+            <div class="card events-card">
+                <div class="events-header">
+                    <div class="card-icon icon-cyan-bg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
+                        </svg>
+                    </div>
+                    <div class="card-content">
+                        <div class="badge-small badge-cyan">Events Near You</div>
+                        <div class="card-title">Barú Happy Hour</div>
+                        <div class="card-subtitle">Select Cocktails, Wine & Draft Beer</div>
+                    </div>
+                    <div class="chevron">›</div>
+                </div>
+                <div class="event-pills-scroll">
+                    <a href="s3.html" class="mini-pill"><span>Fri</span> Happy Hour Specials</a>
+                    <a href="s3.html" class="mini-pill"><span>Sat</span> Late Night Cocktails</a>
+                </div>
+            </div>
+
+            <nav class="bottom-nav">
+                <a href="index.html" class="nav-item active">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg> Home
+                </a>
+                <a href="s6.html" class="nav-item">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/></svg> Pour Circle
+                </a>
+                <a href="s7.html" class="nav-item">
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> Profile
+                </a>
+            </nav>
+        </div>
+    </div>
+
+<script>
+    // Live Overlay Date & Time Updater
+    function updateOverlayDateTime() {
+        const dateElem = document.getElementById('launchDate');
+        const timeElem = document.getElementById('launchTime');
+        
+        if (!dateElem || !timeElem) return;
+
+        const now = new Date();
+        const dateOptions = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+        const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+
+        dateElem.textContent = now.toLocaleDateString('en-US', dateOptions);
+        timeElem.textContent = now.toLocaleTimeString('en-US', timeOptions);
+    }
+
+    updateOverlayDateTime();
+    setInterval(updateOverlayDateTime, 1000);
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playClickSound() {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.05);
+
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    // Handle Link Navigations while maintaining Audio Context
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', (event) => {
+            const href = link.getAttribute('href');
+            
+            if (!href || href === '#' || href.startsWith('javascript:')) {
+                playClickSound();
+                return;
+            }
+
+            event.preventDefault();
+            playClickSound();
+
+            setTimeout(() => {
+                window.location.href = href;
+            }, 80);
+        });
+    });
+
+    // Mobile Navigation & Drawer Controls
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sideDrawer = document.getElementById('sideDrawer');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+
+    function toggleMenu() {
+        hamburgerBtn.classList.toggle('is-active');
+        sideDrawer.classList.toggle('is-active');
+        menuBackdrop.classList.toggle('is-active');
+    }
+
+    hamburgerBtn.addEventListener('click', () => { playClickSound(); toggleMenu(); });
+    menuBackdrop.addEventListener('click', () => { playClickSound(); toggleMenu(); });
+</script>
+</body>
+</html>

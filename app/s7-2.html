@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #08090d;
+            --card-bg: #111322;
+            --card-border: rgba(255, 255, 255, 0.06);
+            --balance-border: rgba(245, 158, 11, 0.25);
+            --text-main: #ffffff;
+            --text-muted: #8b92a5;
+            --accent-amber: #f59e0b;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --badge-bg: rgba(255, 255, 255, 0.08);
+            --pill-inactive-bg: rgba(255, 255, 255, 0.05);
+            --pill-venue-bg: rgba(6, 182, 212, 0.15);
+            --pill-venue-text: #06b6d4;
+            --points-badge-bg: rgba(245, 158, 11, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 390px;
+            background-color: var(--bg-dark);
+            padding: 16px 16px 100px 16px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header */
+        .top-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 20px;
+            padding-top: 4px;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-title .sparkle {
+            color: var(--accent-amber);
+            font-size: 1.2rem;
+        }
+
+        .hamburger-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger-bar {
+            width: 14px;
+            height: 2px;
+            background-color: var(--text-main);
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .hamburger-btn.is-active .bar-1 { transform: translateY(6px) rotate(45deg); }
+        .hamburger-btn.is-active .bar-2 { opacity: 0; }
+        .hamburger-btn.is-active .bar-3 { transform: translateY(-6px) rotate(-45deg); }
+
+        /* Balance Banner */
+        .balance-card {
+            background: linear-gradient(180deg, rgba(20, 22, 38, 0.9) 0%, rgba(13, 14, 24, 0.95) 100%);
+            border: 1px solid var(--balance-border);
+            border-radius: 20px;
+            padding: 20px 20px 16px 20px;
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        .balance-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .balance-amount-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .amount-group {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .amount-sparkle {
+            color: var(--accent-amber);
+            font-size: 1.2rem;
+        }
+
+        .amount-val {
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1;
+        }
+
+        .amount-unit {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .tier-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 8px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tier-badge-icon {
+            color: #d1d5db;
+            font-size: 1.1rem;
+        }
+
+        .tier-badge-text {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #d1d5db;
+        }
+
+        /* Progress Bar */
+        .progress-bar-bg {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-fill {
+            width: 72%;
+            height: 100%;
+            background: #d1d5db;
+            border-radius: 2px;
+        }
+
+        .progress-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Banner Alert */
+        .phase-alert {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .lock-icon {
+            color: var(--accent-purple);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert-text h4 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .alert-text p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Category Filter Pills */
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-pill {
+            padding: 10px 20px;
+            border-radius: 22px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .filter-pill.active {
+            background: var(--accent-amber);
+            color: #000000;
+        }
+
+        .filter-pill.inactive {
+            background: var(--pill-inactive-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+        }
+
+        /* Rewards List */
+        .rewards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .reward-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .reward-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(6, 182, 212, 0.12);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--accent-cyan);
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .reward-content {
+            flex-grow: 1;
+        }
+
+        .reward-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 4px;
+            gap: 8px;
+        }
+
+        .reward-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .points-tag {
+            background: var(--points-badge-bg);
+            color: var(--accent-amber);
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 12px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .reward-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+            margin-bottom: 10px;
+        }
+
+        .reward-footer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-venue {
+            background: var(--pill-venue-bg);
+            color: var(--pill-venue-text);
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+
+        .venue-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Floating Bottom Navigation */
+        .bottom-pill-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(24, 27, 44, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 35px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            z-index: 900;
+        }
+
+        .pill-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 25px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .pill-item.active {
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--accent-amber);
+        }
+
+        /* Side Navigation Drawer Overlay */
+        .menu-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 998;
+        }
+
+        .menu-backdrop.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(17, 19, 34, 0.95) 0%, rgba(8, 9, 13, 0.98) 100%),
+                        url('http://mrinternet.one/unp/baru/2/assets/img/Detroit_lion_drink.png') center/cover no-repeat;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: -8px 0 24px rgba(0, 0, 0, 0.8);
+            padding: 80px 20px 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 999;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .side-drawer.is-active {
+            transform: translateX(-280px);
+        }
+
+        .drawer-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .drawer-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drawer-menu-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+            transition: transform 0.15s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .drawer-menu-item:nth-child(1) a { background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(180, 83, 9, 0.25)); border-left: 4px solid var(--accent-amber); }
+        .drawer-menu-item:nth-child(2) a { background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(91, 33, 182, 0.25)); border-left: 4px solid var(--accent-purple); }
+        .drawer-menu-item:nth-child(3) a { background: linear-gradient(135deg, rgba(6, 182, 212, 0.35), rgba(14, 116, 144, 0.25)); border-left: 4px solid var(--accent-cyan); }
+        .drawer-menu-item:nth-child(4) a { background: linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(190, 24, 93, 0.25)); border-left: 4px solid var(--accent-pink); }
+        .drawer-menu-item:nth-child(5) a { background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(4, 120, 87, 0.25)); border-left: 4px solid var(--accent-green); }
+        .drawer-menu-item:nth-child(6) a { background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(29, 78, 216, 0.25)); border-left: 4px solid var(--accent-blue); }
+
+        .drawer-menu-item a:active { transform: scale(0.97); }
+        .drawer-menu-item .subtext { font-size: 0.72rem; font-weight: 500; color: #e2e8f0; margin-left: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        <!-- Top Bar Header -->
+        <header class="top-bar">
+            <h1 class="header-title">
+                <span class="sparkle">✦</span> Aura Portal
+            </h1>
+
+            <button class="hamburger-btn clickable" id="hamburgerBtn" aria-label="Toggle Side Menu">
+                <span class="hamburger-bar bar-1"></span>
+                <span class="hamburger-bar bar-2"></span>
+                <span class="hamburger-bar bar-3"></span>
+            </button>
+        </header>
+
+        <!-- Slide-out Drawer Navigation -->
+        <div class="menu-backdrop" id="menuBackdrop"></div>
+        <aside class="side-drawer" id="sideDrawer">
+            <div class="drawer-title">App Menu</div>
+            <ul class="drawer-menu">
+                <li class="drawer-menu-item"><a href="s2.html" class="clickable">Pour <span class="subtext">(Drink Menu)</span></a></li>
+                <li class="drawer-menu-item"><a href="s4.html" class="clickable">Tonight <span class="subtext">(Live Lineup)</span></a></li>
+                <li class="drawer-menu-item"><a href="s5.html" class="clickable">Explore <span class="subtext">(Events & Info)</span></a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Aura <span class="subtext">(VIP & Rewards)</span></a></li>
+                <li class="drawer-menu-item"><a href="s7.html" class="clickable">Profile</a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Payment</a></li>
+            </ul>
+        </aside>
+
+        <!-- Balance Section Card -->
+        <div class="balance-card">
+            <div class="balance-label">YOUR AURA BALANCE</div>
+            <div class="balance-amount-row">
+                <div class="amount-group">
+                    <span class="amount-sparkle">✦</span>
+                    <span class="amount-val">1,200</span>
+                    <span class="amount-unit">pts</span>
+                </div>
+                <div class="tier-badge">
+                    <span class="tier-badge-icon">🎖</span>
+                    <span class="tier-badge-text">Silver</span>
+                </div>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill"></div>
+            </div>
+            <div class="progress-footer">
+                <span>Silver</span>
+                <span>300 pts to Gold</span>
+            </div>
+        </div>
+
+        <!-- Banner Alert -->
+        <div class="phase-alert">
+            <div class="lock-icon">🔒</div>
+            <div class="alert-text">
+                <h4>Redemption unlocks in Phase 2</h4>
+                <p>Browse rewards now — redeem when the backend goes live.</p>
+            </div>
+        </div>
+
+        <!-- Filter Row -->
+        <div class="filter-row">
+            <button class="filter-pill active clickable">All</button>
+            <button class="filter-pill inactive clickable">Venues</button>
+            <button class="filter-pill inactive clickable">Event Hosts</button>
+        </div>
+
+        <!-- Rewards List -->
+        <div class="rewards-list">
+            <!-- Item 1 -->
+            <div class="reward-card clickable">
+                <div class="reward-icon">🏢</div>
+                <div class="reward-content">
+                    <div class="reward-header">
+                        <h3 class="reward-title">Complimentary Craft Cocktail</h3>
+                        <span class="points-tag">✦ 500</span>
+                    </div>
+                    <p class="reward-desc">Redeem for one house craft cocktail on your next visit during bar hours.</p>
+                    <div class="reward-footer">
+                        <span class="tag-venue">Venue</span>
+                        <span class="venue-name">PORT Detroit</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="reward-card clickable">
+                <div class="reward-icon">🏢</div>
+                <div class="reward-content">
+                    <div class="reward-header">
+                        <h3 class="reward-title">VIP Table Reservation</h3>
+                        <span class="points-tag">✦ 1,200</span>
+                    </div>
+                    <p class="reward-desc">Guaranteed table for two on a Friday or Saturday night — no wait, no stress.</p>
+                    <div class="reward-footer">
+                        <span class="tag-venue">Venue</span>
+                        <span class="venue-name">The Nest Bar</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="reward-card clickable">
+                <div class="reward-icon">🏢</div>
+                <div class="reward-content">
+                    <div class="reward-header">
+                        <h3 class="reward-title">Mixology Class Pass</h3>
+                        <span class="points-tag">✦ 800</span>
+                    </div>
+                    <p class="reward-desc">Free entry to any upcoming mixology workshop hosted at the lounge.</p>
+                    <div class="reward-footer">
+                        <span class="tag-venue">Venue</span>
+                        <span class="venue-name">Nelson Cocktail Lounge</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="reward-card clickable">
+                <div class="reward-icon">🏢</div>
+                <div class="reward-content">
+                    <div class="reward-header">
+                        <h3 class="reward-title">Bartender's Choice Flight</h3>
+                        <span class="points-tag">✦ 650</span>
+                    </div>
+                    <p class="reward-desc">Let the house bartender curate a 4-pour tasting flight for you.</p>
+                    <div class="reward-footer">
+                        <span class="tag-venue">Venue</span>
+                        <span class="venue-name">The Copper Bar</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="reward-card clickable">
+                <div class="reward-icon">🏢</div>
+                <div class="reward-content">
+                    <div class="reward-header">
+                        <h3 class="reward-title">Spirits Tasting Night Guest Pass</h3>
+                        <span class="points-tag">✦ 900</span>
+                    </div>
+                    <p class="reward-desc">Access exclusive private spirits sampling sessions with master distillers.</p>
+                    <div class="reward-footer">
+                        <span class="tag-venue">Venue</span>
+                        <span class="venue-name">Barú Detroit</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Bottom Navigation -->
+        <nav class="bottom-pill-nav">
+            <a href="index.html" class="pill-item clickable">
+                <span>🏠</span> Home
+            </a>
+            <a href="s6.html" class="pill-item active clickable">
+                <span>🐝</span> Pour Circle
+            </a>
+            <a href="s7.html" class="pill-item clickable">
+                <span>👤</span> Profile
+            </a>
+        </nav>
+    </div>
+
+<script>
+    // Web Audio Synthesizer for Touch / Click Audio Feedback
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playClickSound(freq = 800) {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.05);
+
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    // Side Drawer Menu Controls
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sideDrawer = document.getElementById('sideDrawer');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+
+    function toggleMenu() {
+        playClickSound(750);
+        hamburgerBtn.classList.toggle('is-active');
+        sideDrawer.classList.toggle('is-active');
+        menuBackdrop.classList.toggle('is-active');
+    }
+
+    hamburgerBtn.addEventListener('click', toggleMenu);
+    menuBackdrop.addEventListener('click', toggleMenu);
+
+    // Audio feedback triggers on all interactive elements & links
+    document.querySelectorAll('.clickable, a, button').forEach(el => {
+        el.addEventListener('click', (e) => {
+            const href = el.getAttribute('href');
+            if (href && href !== '#') {
+                e.preventDefault();
+                playClickSound(850);
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 80);
+            } else {
+                playClickSound(800);
+            }
+        });
+    });
+</script>
+</body>
+</html>

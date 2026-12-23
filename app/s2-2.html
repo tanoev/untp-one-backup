@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Are You Feeling - Barú</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #08090d;
+            --card-bg: #131625;
+            --card-border: rgba(255, 255, 255, 0.05);
+            --card-active-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(19, 22, 37, 0.9));
+            --card-active-border: #7c3aed;
+            --text-main: #ffffff;
+            --text-muted: #8e95ab;
+            --accent-orange: #f59e0b;
+            --accent-purple: #7c3aed;
+            --accent-cyan: #14b8a6;
+            --accent-gold: #d97706;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 390px;
+            background-color: var(--bg-dark);
+            padding: 16px 20px 40px 20px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Grab Handle Pill */
+        .top-pill-handle {
+            width: 36px;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin: 0 auto 16px auto;
+        }
+
+        /* Header Layout & Navigation */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .greeting {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .app-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .top-icons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+            flex-shrink: 0;
+        }
+
+        .hamburger-btn {
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            z-index: 1001;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .hamburger-bar {
+            width: 16px;
+            height: 2px;
+            background-color: var(--text-main);
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .hamburger-btn.is-active .bar-1 {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .hamburger-btn.is-active .bar-2 {
+            opacity: 0;
+        }
+        .hamburger-btn.is-active .bar-3 {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        /* Progress Steps Bar */
+        .progress-bar-container {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .progress-step {
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-step.active {
+            flex: 4;
+            background: linear-gradient(90deg, #d97706, #fbbf24);
+        }
+
+        .progress-step.inactive {
+            flex: 1;
+        }
+
+        /* Titles */
+        .main-heading {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .sub-heading {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 28px;
+        }
+
+        /* 2-Column Mood Grid */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .mood-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 24px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .mood-card:active {
+            transform: scale(0.96);
+        }
+
+        .mood-card.selected {
+            background: var(--card-active-bg);
+            border-color: var(--card-active-border);
+            box-shadow: 0 0 16px rgba(124, 58, 237, 0.3);
+        }
+
+        .mood-card.selected .mood-icon {
+            transform: scale(1.15);
+            color: #c4b5fd;
+        }
+
+        .mood-icon {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: #94a3b8;
+            transition: transform 0.2s, color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mood-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: currentColor;
+        }
+
+        .mood-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .mood-desc {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.25;
+        }
+
+        /* Action Footer */
+        .footer-action {
+            margin-top: auto;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .continue-btn {
+            background-color: #3b3f58;
+            color: #a5acaf;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: not-allowed;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .continue-btn.active {
+            background: linear-gradient(135deg, #d97706, #fbbf24);
+            color: #08090d;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4);
+        }
+
+        .continue-btn.active:active {
+            transform: scale(0.96);
+        }
+
+        /* Side Navigation Drawer Overlay */
+        .menu-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 998;
+        }
+
+        .menu-backdrop.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(19, 21, 31, 0.92) 0%, rgba(11, 12, 16, 0.98) 100%),
+                        url('http://mrinternet.one/unp/baru/2/assets/img/Detroit_lion_drink.png') center/cover no-repeat;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: -8px 0 24px rgba(0, 0, 0, 0.8);
+            padding: 80px 20px 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 999;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .side-drawer.is-active {
+            transform: translateX(-280px);
+        }
+
+        .drawer-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .drawer-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drawer-menu-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+            transition: transform 0.15s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .drawer-menu-item:nth-child(1) a { background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(180, 83, 9, 0.25)); border-left: 4px solid var(--accent-orange); }
+        .drawer-menu-item:nth-child(2) a { background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(91, 33, 182, 0.25)); border-left: 4px solid var(--accent-purple); }
+        .drawer-menu-item:nth-child(3) a { background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(15, 118, 110, 0.25)); border-left: 4px solid var(--accent-cyan); }
+        .drawer-menu-item:nth-child(4) a { background: linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(190, 24, 93, 0.25)); border-left: 4px solid var(--accent-pink); }
+        .drawer-menu-item:nth-child(5) a { background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(4, 120, 87, 0.25)); border-left: 4px solid var(--accent-green); }
+        .drawer-menu-item:nth-child(6) a { background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(29, 78, 216, 0.25)); border-left: 4px solid var(--accent-blue); }
+        .drawer-menu-item:nth-child(7) a { background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(146, 64, 14, 0.25)); border-left: 4px solid var(--accent-gold); }
+
+        .drawer-menu-item a:active { transform: scale(0.97); }
+        .drawer-menu-item .subtext { font-size: 0.72rem; font-weight: 500; color: #e2e8f0; margin-left: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <div class="top-pill-handle"></div>
+
+        <!-- Header -->
+        <header class="top-nav">
+            <div>
+                <div class="greeting" id="dynamicGreeting">Loading...</div>
+                <h1 class="app-title">Barú</h1>
+            </div>
+            <div class="top-icons">
+                <div class="brand-logo clickable" title="Barú">B</div>
+                <button class="hamburger-btn clickable" id="hamburgerBtn" aria-label="Open Navigation Menu">
+                    <span class="hamburger-bar bar-1"></span>
+                    <span class="hamburger-bar bar-2"></span>
+                    <span class="hamburger-bar bar-3"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Drawer Overlay -->
+        <div class="menu-backdrop" id="menuBackdrop"></div>
+        <aside class="side-drawer" id="sideDrawer">
+            <div class="drawer-title">App Navigation Menu</div>
+            <ul class="drawer-menu">
+                <li class="drawer-menu-item"><a href="s2.html" class="clickable">Pour <span class="subtext">(Drink Menu)</span></a></li>
+                <li class="drawer-menu-item"><a href="s4.html" class="clickable">Tonight <span class="subtext">(Live & DJ Lineup)</span></a></li>
+                <li class="drawer-menu-item"><a href="s5.html" class="clickable">Explore <span class="subtext">(Events & Lounge Info)</span></a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Aura <span class="subtext">(VIP & Loyalty Rewards)</span></a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Login</a></li>
+                <li class="drawer-menu-item"><a href="s7.html" class="clickable">Profile</a></li>
+                <li class="drawer-menu-item"><a href="#" class="clickable">Payment</a></li>
+            </ul>
+        </aside>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar-container">
+            <div class="progress-step active"></div>
+            <div class="progress-step inactive"></div>
+            <div class="progress-step inactive"></div>
+        </div>
+
+        <!-- Section Title -->
+        <h2 class="main-heading">How are you feeling?</h2>
+        <p class="sub-heading">Pick the mood that best describes you right now.</p>
+
+        <!-- 6 Mood Options -->
+        <div class="mood-grid">
+            
+            <!-- Happy -->
+            <div class="mood-card clickable" data-mood="happy">
+                <div class="mood-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm-3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-7.46 4.5a1 1 0 0 0 .15 1.41 5.96 5.96 0 0 0 7.62 0 1 1 0 0 0-1.22-1.58 3.97 3.97 0 0 1-5.08 0 1 1 0 0 0-1.47.17z"/></svg>
+                </div>
+                <div class="mood-title">Happy</div>
+                <div class="mood-desc">Feeling joyful and upbeat</div>
+            </div>
+
+            <!-- Relaxed -->
+            <div class="mood-card clickable" data-mood="relaxed">
+                <div class="mood-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm-7 9a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-2zm7-2a5 5 0 0 0-5 5v.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V16a5 5 0 0 0-5-5z"/></svg>
+                </div>
+                <div class="mood-title">Relaxed</div>
+                <div class="mood-desc">Want to unwind and chat</div>
+            </div>
+
+            <!-- Energetic -->
+            <div class="mood-card clickable" data-mood="energetic">
+                <div class="mood-icon">
+                    <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+                </div>
+                <div class="mood-title">Energetic</div>
+                <div class="mood-desc">Ready to party and have fun</div>
+            </div>
+
+            <!-- Romantic -->
+            <div class="mood-card clickable" data-mood="romantic">
+                <div class="mood-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+                <div class="mood-title">Romantic</div>
+                <div class="mood-desc">Looking for something intimate</div>
+            </div>
+
+            <!-- Celebratory -->
+            <div class="mood-card clickable" data-mood="celebratory">
+                <div class="mood-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h14v-8h3L12 3zm0 13a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
+                </div>
+                <div class="mood-title">Celebratory</div>
+                <div class="mood-desc">It's a special occasion</div>
+            </div>
+
+            <!-- Sophisticated -->
+            <div class="mood-card clickable" data-mood="sophisticated">
+                <div class="mood-icon">
+                    <svg viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+                </div>
+                <div class="mood-title">Sophisticated</div>
+                <div class="mood-desc">Elevated vibes only</div>
+            </div>
+
+        </div>
+
+        <!-- Footer Button -->
+        <div class="footer-action">
+            <a href="s2-3.html" class="continue-btn clickable" id="continueBtn" disabled>Continue</a>
+        </div>
+
+    </div>
+
+<script>
+    // Web Audio Synthesizer for Touch / Click Audio Feedback
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playClickSound(freq = 800) {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.05);
+
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    // Dynamic Header Time & Date Updater
+    function updateGreetingHeader() {
+        const greetingElem = document.getElementById('dynamicGreeting');
+        if (!greetingElem) return;
+
+        const now = new Date();
+        const hour = now.getHours();
+        let greetingStr = 'Good morning';
+
+        if (hour >= 12 && hour < 17) greetingStr = 'Good afternoon';
+        else if (hour >= 17 && hour < 22) greetingStr = 'Good evening';
+        else if (hour >= 22 || hour < 5) greetingStr = 'Good night';
+
+        const dateFormatter = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const timeFormatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+        greetingElem.textContent = `${greetingStr} · ${timeFormatter.format(now)} · ${dateFormatter.format(now)}`;
+    }
+    updateGreetingHeader();
+    setInterval(updateGreetingHeader, 10000);
+
+    // Mood Selection Logic (Select / Deselect)
+    const moodCards = document.querySelectorAll('.mood-card');
+    const continueBtn = document.getElementById('continueBtn');
+    let selectedMood = null;
+
+    moodCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const mood = card.getAttribute('data-mood');
+
+            if (card.classList.contains('selected')) {
+                // Deselect mood
+                card.classList.remove('selected');
+                selectedMood = null;
+                continueBtn.classList.remove('active');
+                continueBtn.removeAttribute('disabled');
+                continueBtn.setAttribute('disabled', 'true');
+                playClickSound(500); // Lower tone for deselect
+            } else {
+                // Select mood (and deselect other cards)
+                moodCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedMood = mood;
+                continueBtn.classList.add('active');
+                continueBtn.removeAttribute('disabled');
+                playClickSound(950); // Higher tone for select
+            }
+        });
+    });
+
+    // Handle Continue Click
+    continueBtn.addEventListener('click', (e) => {
+        if (continueBtn.hasAttribute('disabled') || !selectedMood) {
+            e.preventDefault();
+        } else {
+            e.preventDefault();
+            playClickSound(1100);
+            setTimeout(() => {
+                window.location.href = 's2-3.html';
+            }, 100);
+        }
+    });
+
+    // Side Drawer Menu Toggle
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sideDrawer = document.getElementById('sideDrawer');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+
+    function toggleMenu() {
+        playClickSound(750);
+        hamburgerBtn.classList.toggle('is-active');
+        sideDrawer.classList.toggle('is-active');
+        menuBackdrop.classList.toggle('is-active');
+    }
+
+    hamburgerBtn.addEventListener('click', toggleMenu);
+    menuBackdrop.addEventListener('click', toggleMenu);
+
+    // Audio sound on side-drawer navigation links
+    document.querySelectorAll('.side-drawer a').forEach(link => {
+        link.addEventListener('click', (e) => {
+            const href = link.getAttribute('href');
+            if (href && href !== '#') {
+                e.preventDefault();
+                playClickSound(850);
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 80);
+            }
+        });
+    });
+</script>
+</body>
+</html>
